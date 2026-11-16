@@ -59,7 +59,7 @@ const sha = text => crypto.createHash('sha256').update(text, 'latin1').digest('h
 let browserCt;
 async function browserPdf(source) {
     if (!browserCt) {
-        const base = path.join(__dirname, 'node_modules/@corbet-labs/ctypst/wasm/web/');
+        const base = path.join(process.env.SERVICE_DIR || __dirname, 'node_modules/@corbet-labs/ctypst/wasm/web/');
         const m = await import(base + 'ctypst.js');
         await m.default({ module_or_path: fs.readFileSync(base + 'ctypst_bg.wasm') });
         browserCt = new m.Ctypst();
