@@ -17,8 +17,8 @@ jobs:
           git checkout -q FETCH_HEAD
       - name: Build, test, push
         env:
-          REGISTRY_USER: ${{ github.actor }}
-          REGISTRY_TOKEN: ${{ github.token }}
+          REGISTRY_USER: julian-corbet
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
           set -eu
           start=$(date +%s)
