@@ -13,8 +13,8 @@ const PORT = 18000 + Math.floor(Math.random() * 1000);
 let child;
 
 test.before(async () => {
-    child = spawn(process.execPath.includes('bun') ? process.execPath : 'bun', ['server.js'], {
-        cwd: __dirname, env: { ...process.env, PORT: String(PORT), TYPST_SERVICE_KEY: KEY }, stdio: 'ignore',
+    child = spawn(process.env.SERVICE_BUN || (process.execPath.includes('bun') ? process.execPath : 'bun'), ['server.js'], {
+        cwd: process.env.SERVICE_DIR || __dirname, env: { ...process.env, PORT: String(PORT), TYPST_SERVICE_KEY: KEY }, stdio: 'ignore',
     });
     for (let i = 0; i < 50; i++) {
         try { if ((await fetch(`http://127.0.0.1:${PORT}/health`)).ok) return; } catch {}

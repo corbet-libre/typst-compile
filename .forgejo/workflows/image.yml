@@ -1,5 +1,7 @@
-# Builds the service image and pushes it to the Forgejo container registry (manual dispatch).
-# The image is addressed by digest in the OpenTofu definition (CareerVector infra/tofu/koyeb-typst).
+# Builds the service image with Nix (reproducible, cached) and pushes it to the Forgejo container
+# registry under the revision tag (manual dispatch). Koyeb pins the printed digest in the OpenTofu
+# definition (CareerVector infra/tofu/koyeb-typst). Tests, including the browser-parity check, run
+# against the Nix-built app tree before the push.
 name: image
 on:
   workflow_dispatch:
@@ -13,19 +15,20 @@ jobs:
           git init -q . && git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
           git -c http.extraHeader="Authorization: token ${{ github.token }}" fetch -q --depth 1 origin "${{ github.sha }}"
           git checkout -q FETCH_HEAD
-      - name: Test (auth, health, PDF parity)
-        run: |
-          set -eu
-          bun install --frozen-lockfile
-          bun test
-      - name: Build and push
+      - name: Build, test, push
         env:
-          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
-          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          ref="forge.corbet.ch/${{ github.repository }}"
-          buildah bud -q -t "$ref:${{ github.sha }}" .
-          buildah login -u "$REGISTRY_USER" --password-stdin forge.corbet.ch <<<"$REGISTRY_TOKEN"
-          buildah push --digestfile /tmp/digest "$ref:${{ github.sha }}"
-          echo "pushed $ref@$(cat /tmp/digest)"
+          start=$(date +%s)
+          t=""; [ -x /usr/bin/time ] && t="/usr/bin/time -v"
+          app=$(nix build .#app --no-link --print-out-paths)/app
+          bun=$(nix build nixpkgs#bun --no-link --print-out-paths)/bin/bun
+          SERVICE_DIR="$app" SERVICE_BUN="$bun" nix shell nixpkgs#bun -c bun test
+          $t nix build .#image -o image
+          ref="forge.corbet.ch/${{ github.repository }}:${{ github.sha }}"
+          nix run nixpkgs#skopeo -- copy --digestfile digest \
+            --dest-creds "$REGISTRY_USER:$REGISTRY_TOKEN" "docker-archive:image" "docker://$ref"
+          echo "pushed $ref digest $(cat digest)"
+          echo "elapsed $(( $(date +%s) - start )) s"
