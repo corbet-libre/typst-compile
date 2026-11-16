@@ -5,15 +5,15 @@
     "": {
       "name": "typst-compile-service",
       "dependencies": {
-        "@corbet-labs/ctypst": "https://github.com/corbet-labs/ctypst/releases/download/v0.3.1/corbet-labs-ctypst-0.3.1.tgz",
+        "@corbet-labs/ctypst": "0.3.1",
       },
     },
   },
   "packages": {
-    "@corbet-labs/ctypst": ["@corbet-labs/ctypst@https://github.com/corbet-labs/ctypst/releases/download/v0.3.1/corbet-labs-ctypst-0.3.1.tgz", { "peerDependencies": { "@myriaddreamin/typst.ts": "0.7.0-rc2" } }, "sha512-8DJyaJdhXQRr4CZcReT0O9dCtVMKE1TOpmXo6ahqgNUbqR/7UFDkAqUNhhQQEO9PyWZV2KAMA6jv3MiXUZ7PTA=="],
+    "@corbet-labs/ctypst": ["@corbet-labs/ctypst@0.3.1", "https://npm.cache.corbet.ch/@corbet-labs/ctypst/-/ctypst-0.3.1.tgz", { "peerDependencies": { "@myriaddreamin/typst.ts": "0.7.0-rc2" } }, "sha512-PZSXp/CtlAd2Ir4nVOX/hdv310WeGBKmZlUxCGUQ9j4aEVTbdr9IwRaWmuSfkfbzTsbYgdH7Z/Jd2EAtbnGFPQ=="],
 
-    "@myriaddreamin/typst.ts": ["@myriaddreamin/typst.ts@0.7.0-rc2", "", { "dependencies": { "idb": "^7.1.1" }, "peerDependencies": { "@myriaddreamin/typst-ts-renderer": "^0.7.0-rc2", "@myriaddreamin/typst-ts-web-compiler": "^0.7.0-rc2" }, "optionalPeers": ["@myriaddreamin/typst-ts-renderer", "@myriaddreamin/typst-ts-web-compiler"] }, "sha512-VM8JqsRcL3AEJ5cuPBn/YvnGTXK/BRPlxdGB2bR48Of/8OIGaPiunv2QfZBIMBBrtbTygUOtAY9BZvkS1AFqgA=="],
+    "@myriaddreamin/typst.ts": ["@myriaddreamin/typst.ts@0.7.0-rc2", "https://npm.cache.corbet.ch/@myriaddreamin/typst.ts/-/typst.ts-0.7.0-rc2.tgz", { "dependencies": { "idb": "^7.1.1" }, "peerDependencies": { "@myriaddreamin/typst-ts-renderer": "^0.7.0-rc2", "@myriaddreamin/typst-ts-web-compiler": "^0.7.0-rc2" }, "optionalPeers": ["@myriaddreamin/typst-ts-renderer", "@myriaddreamin/typst-ts-web-compiler"] }, "sha512-VM8JqsRcL3AEJ5cuPBn/YvnGTXK/BRPlxdGB2bR48Of/8OIGaPiunv2QfZBIMBBrtbTygUOtAY9BZvkS1AFqgA=="],
 
-    "idb": ["idb@7.1.1", "", {}, "sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ=="],
+    "idb": ["idb@7.1.1", "https://npm.cache.corbet.ch/idb/-/idb-7.1.1.tgz", {}, "sha512-gchesWBzyvGHRO9W8tzUWFDycow5gwjvFKfyV9FF32Y7F50yZMp7mP+T2mJIWFx49zicqyC4uefHM17o6xKIVQ=="],
   }
 }

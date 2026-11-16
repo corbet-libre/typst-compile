@@ -56,3 +56,7 @@ Koyeb service `typst` follows the `master` branch of
 `corbet-labs/typst-compile` and deploys each push automatically. Its public
 readiness endpoint is
 `https://typst-corbet-consulting-992944d3.koyeb.app/health`.
+
+## Auth and deployment
+
+`POST /compile` needs `Authorization: Bearer <key>`; keys come from `TYPST_SERVICE_KEY` (comma-separated, min 16 chars; the server refuses to start without one). `GET /health` is open and returns only `{status:"ok"}`. The image is built by `.forgejo/workflows/image.yml` and deployed declaratively from the CareerVector repo (`infra/tofu/koyeb-typst`). It scales to zero when idle.

@@ -1,0 +1,31 @@
+# Builds the service image and pushes it to the Forgejo container registry (manual dispatch).
+# The image is addressed by digest in the OpenTofu definition (CareerVector infra/tofu/koyeb-typst).
+name: image
+on:
+  workflow_dispatch:
+jobs:
+  image:
+    runs-on: linux
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          git init -q . && git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git -c http.extraHeader="Authorization: token ${{ github.token }}" fetch -q --depth 1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+      - name: Test (auth, health, PDF parity)
+        run: |
+          set -eu
+          bun install --frozen-lockfile
+          bun test
+      - name: Build and push
+        env:
+          REGISTRY_USER: ${{ secrets.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -eu
+          ref="forge.corbet.ch/${{ github.repository }}"
+          buildah bud -q -t "$ref:${{ github.sha }}" .
+          buildah login -u "$REGISTRY_USER" --password-stdin forge.corbet.ch <<<"$REGISTRY_TOKEN"
+          buildah push --digestfile /tmp/digest "$ref:${{ github.sha }}"
+          echo "pushed $ref@$(cat /tmp/digest)"

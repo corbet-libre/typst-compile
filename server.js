@@ -25,12 +25,20 @@ links:
  * for correct PDF embedding.
  *
  * Endpoints:
- *   POST /compile  — { source, format?: "svg"|"pdf" } → compiled output
- *   GET  /health   — 200 OK (alias /healthz for cockpit probe convention)
+ *   POST /compile  — (Bearer service key) { source, format?: "svg"|"pdf" } → compiled output
+ *   GET  /health   — 200 {status:ok}, unauthenticated (wake + platform probe) (alias /healthz for cockpit probe convention)
  */
 
 const http = require('http');
 const { compileCacheKey, readPositiveInt } = require('./cache');
+const { parseKeys, isAuthorized } = require('./auth');
+
+const SERVICE_KEYS = parseKeys(process.env.TYPST_SERVICE_KEY);
+if (SERVICE_KEYS.length === 0) {
+    // Fail closed: an unauthenticated compile service must never start.
+    console.error('[typst] TYPST_SERVICE_KEY is not set (min 16 chars); refusing to start');
+    process.exit(1);
+}
 
 const { Ctypst } = require('@corbet-labs/ctypst/wasm/nodejs/ctypst.js');
 
@@ -210,7 +218,6 @@ async function handleCompile(req, res) {
 function send(res, status, data, extraHeaders = {}) {
     res.writeHead(status, {
         'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
         ...extraHeaders,
     });
     res.end(JSON.stringify(data));
@@ -219,34 +226,20 @@ function send(res, status, data, extraHeaders = {}) {
 function sendPdf(res, pdf, cacheStatus) {
     res.writeHead(200, {
         'Content-Type': 'application/pdf',
-        'Access-Control-Allow-Origin': '*',
         'X-CV-Compile-Cache': cacheStatus,
     });
     res.end(pdf);
 }
 
 const server = http.createServer(async (req, res) => {
-    if (req.method === 'OPTIONS') {
-        res.writeHead(200, {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type',
-        });
-        return res.end();
-    }
-
     try {
         if (req.method === 'GET' && (req.url === '/health' || req.url === '/healthz')) {
-            return send(res, 200, {
-                status: 'ok',
-                compiler: !!ct,
-                activeCompiles,
-                queuedCompiles,
-                cacheEntries: compileCache.size,
-                cacheBytes: compileCacheBytes,
-            });
+            return send(res, 200, { status: 'ok' });
         }
         if (req.method === 'POST' && req.url === '/compile') {
+            if (!isAuthorized(req.headers.authorization, SERVICE_KEYS)) {
+                return send(res, 401, { error: 'Unauthorized' }, { 'WWW-Authenticate': 'Bearer' });
+            }
             return await handleCompile(req, res);
         }
         send(res, 404, { error: 'Not found' });
