@@ -40,16 +40,52 @@ test('compile requires the key', async () => {
     assert.ok(!(await bad.text()).includes(KEY));
 });
 
-test('PDF parity with the pinned fixture hash', async () => {
-    const source = fs.readFileSync(path.join(__dirname, 'fixtures/basic.typ'), 'utf8');
-    const r = await post({ authorization: `Bearer ${KEY}` }, { source, format: 'pdf' });
-    assert.equal(r.status, 200);
-    const pdf = Buffer.from(await r.arrayBuffer());
-    assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
-    // Strip volatile PDF metadata (creation date / document id) before hashing.
-    const norm = pdf.toString('latin1').replace(/\/CreationDate\s*\([^)]*\)/g, '').replace(/\/ID\s*\[[^\]]*\]/g, '').replace(/<xmp:[A-Za-z]*Date>[^<]*<\/xmp:[A-Za-z]*Date>/g, '').replace(/uuid:[0-9a-f-]+/g, '');
-    const hash = crypto.createHash('sha256').update(norm, 'latin1').digest('hex');
-    const file = path.join(__dirname, 'fixtures/basic.sha256');
-    if (process.env.UPDATE_FIXTURES) fs.writeFileSync(file, hash + '\n');
-    assert.equal(hash, fs.readFileSync(file, 'utf8').trim());
+// Parity with the browser: the browser compiles with the ctypst WEB build (wasm/web) via
+// `ct.compile(source, '{}').pdf()`. The sources are the browser serializer's output (nodeToTypst)
+// for CV and CL in de-CH and en, copied from CareerVector lib/domain/tests/fixtures/typst-parity.
+// The service PDF must be byte-identical to the browser-build PDF and match the pinned hash.
+const FIXTURES = ['cv-de-CH', 'cv-en', 'cl-de-CH', 'cl-en'];
+
+// Strip volatile PDF metadata (creation date, document id) the same way for both sides.
+function normalize(pdf) {
+    return pdf.toString('latin1')
+        .replace(/\/CreationDate\s*\([^)]*\)/g, '')
+        .replace(/\/ID\s*\[[^\]]*\]/g, '')
+        .replace(/<xmp:[A-Za-z]*Date>[^<]*<\/xmp:[A-Za-z]*Date>/g, '')
+        .replace(/uuid:[0-9a-f-]+/g, '');
+}
+const sha = text => crypto.createHash('sha256').update(text, 'latin1').digest('hex');
+
+let browserCt;
+async function browserPdf(source) {
+    if (!browserCt) {
+        const base = path.join(__dirname, 'node_modules/@corbet-labs/ctypst/wasm/web/');
+        const m = await import(base + 'ctypst.js');
+        await m.default({ module_or_path: fs.readFileSync(base + 'ctypst_bg.wasm') });
+        browserCt = new m.Ctypst();
+    }
+    return Buffer.from(browserCt.compile(source, '{}').pdf());
+}
+
+const pinFile = path.join(__dirname, 'fixtures/parity.sha256.json');
+const pins = fs.existsSync(pinFile) ? JSON.parse(fs.readFileSync(pinFile, 'utf8')) : {};
+const fresh = {};
+
+for (const name of FIXTURES) {
+    test(`PDF parity with the browser build: ${name}`, async () => {
+        const source = fs.readFileSync(path.join(__dirname, 'fixtures', `${name}.typ`), 'utf8');
+        const r = await post({ authorization: `Bearer ${KEY}` }, { source, format: 'pdf' });
+        assert.equal(r.status, 200);
+        const servicePdf = Buffer.from(await r.arrayBuffer());
+        assert.equal(servicePdf.subarray(0, 5).toString(), '%PDF-');
+        const browser = await browserPdf(source);
+        const hash = sha(normalize(servicePdf));
+        assert.equal(hash, sha(normalize(browser)), 'service PDF differs from the browser-build PDF');
+        fresh[name] = hash;
+        if (!process.env.UPDATE_FIXTURES) assert.equal(hash, pins[name], 'pinned hash changed');
+    });
+}
+
+test.after(() => {
+    if (process.env.UPDATE_FIXTURES) fs.writeFileSync(pinFile, JSON.stringify(fresh, null, 2) + '\n');
 });
