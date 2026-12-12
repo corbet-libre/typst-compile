@@ -17,7 +17,7 @@ links:
 Koyeb-hosted HTTP renderer for headless CareerVector flows. Browser users use
 client-side Typst WASM; MCP/agent paths call this service when they need a PDF.
 
-Document fonts come from the shared `@corbet-labs/ctypst` package (the single
+Document fonts come from the shared `@corbet-labs/ctyp` package (the single
 source tree for font bytes); no font copies live in this repository.
 
 ## Endpoints

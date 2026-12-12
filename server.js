@@ -3,7 +3,7 @@
 kind: implementation
 nodes:
   - typst-compile-server
-summary: "Stateful HTTP server keeping the ctypst WASM runtime warm with embedded fonts. Serialises compiles through compileQueue and tracks active/queued counters for /health. Bounded compileCache configured via env."
+summary: "Stateful HTTP server keeping the ctyp WASM runtime warm with embedded fonts. Serialises compiles through compileQueue and tracks active/queued counters for /health. Bounded compileCache configured via env."
 symbols:
   - init
   - withCompilerLock
@@ -20,7 +20,7 @@ links:
  * Typst Compile Service — server-side PDF/SVG rendering.
  *
  * Keeps the Typst WASM compiler warm in memory. Fonts load once at startup
- * from the shared @corbet-labs/ctypst package (the single source tree for
+ * from the shared @corbet-labs/ctyp package (the single source tree for
  * document font bytes) via the proper loadFonts API (same as client-side)
  * for correct PDF embedding.
  *
@@ -40,7 +40,7 @@ if (SERVICE_KEYS.length === 0) {
     process.exit(1);
 }
 
-const { Ctypst } = require('@corbet-labs/ctypst/wasm/nodejs/ctypst.js');
+const { Ctyp } = require('@corbet-labs/ctyp/wasm/nodejs/ctyp.js');
 
 let ct = null;
 let initPromise = null;
@@ -66,10 +66,10 @@ async function init() {
     if (initPromise) { await initPromise; return; }
 
     initPromise = (async () => {
-        console.log('[typst] Opening ctypst runtime...');
+        console.log('[typst] Opening ctyp runtime...');
         const start = Date.now();
 
-        ct = new Ctypst();
+        ct = new Ctyp();
 
         console.log(`[typst] Ready in ${Date.now() - start}ms`);
     })();

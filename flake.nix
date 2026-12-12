@@ -8,7 +8,7 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
 
-      # node_modules as a fixed-output derivation: the lockfile pins @corbet-labs/ctypst 0.3.1
+      # node_modules as a fixed-output derivation: the lockfile pins @corbet-labs/ctyp ^0.2.0
       # (npm) and its integrity; outputHash pins the resulting tree.
       deps = pkgs.stdenvNoCC.mkDerivation {
         name = "typst-compile-node-modules";

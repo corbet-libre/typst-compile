@@ -1,5 +1,5 @@
 // Integration: boots the real server with a key; checks auth, health, and PDF parity.
-// Parity: the PDF bytes must equal what the same ctypst version produces in-process
+// Parity: the PDF bytes must equal what the same ctyp version produces in-process
 // (the browser path uses the same wasm; expected hashes pin the output in fixtures/*.sha256).
 const assert = require('node:assert/strict');
 const test = require('node:test');
@@ -40,7 +40,7 @@ test('compile requires the key', async () => {
     assert.ok(!(await bad.text()).includes(KEY));
 });
 
-// Parity with the browser: the browser compiles with the ctypst WEB build (wasm/web) via
+// Parity with the browser: the browser compiles with the ctyp WEB build (wasm/web) via
 // `ct.compile(source, '{}').pdf()`. The sources are the browser serializer's output (nodeToTypst)
 // for CV and CL in de-CH and en, copied from CareerVector lib/domain/tests/fixtures/typst-parity.
 // The service PDF must be byte-identical to the browser-build PDF and match the pinned hash.
@@ -59,10 +59,10 @@ const sha = text => crypto.createHash('sha256').update(text, 'latin1').digest('h
 let browserCt;
 async function browserPdf(source) {
     if (!browserCt) {
-        const base = path.join(process.env.SERVICE_DIR || __dirname, 'node_modules/@corbet-labs/ctypst/wasm/web/');
-        const m = await import(base + 'ctypst.js');
-        await m.default({ module_or_path: fs.readFileSync(base + 'ctypst_bg.wasm') });
-        browserCt = new m.Ctypst();
+        const base = path.join(process.env.SERVICE_DIR || __dirname, 'node_modules/@corbet-labs/ctyp/wasm/web/');
+        const m = await import(base + 'ctyp.js');
+        await m.default({ module_or_path: fs.readFileSync(base + 'ctyp_bg.wasm') });
+        browserCt = new m.Ctyp();
     }
     return Buffer.from(browserCt.compile(source, '{}').pdf());
 }

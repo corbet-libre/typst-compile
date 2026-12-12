@@ -2,7 +2,7 @@ FROM oven/bun:1-slim
 
 WORKDIR /app
 
-# Fonts and the Typst wasm arrive via the npm package @corbet-labs/ctypst (exact version, locked).
+# Fonts and the Typst wasm arrive via the npm package @corbet-labs/ctyp (exact version, locked).
 COPY package.json bun.lock* ./
 RUN bun install --production --frozen-lockfile
 
