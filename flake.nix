@@ -25,7 +25,7 @@
         installPhase = "cp -r node_modules $out";
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-fkScF8sFR4CnMjdxXrpZ9BEJHbugQ1loNrM32LWWQ7A=";
+        outputHash = "sha256-s9g/xnCjViDKQcamfUZIQ6qZfYsR7/GvnAnybEwpKXs=";
       };
 
       app = pkgs.runCommand "typst-compile-app" { } ''
