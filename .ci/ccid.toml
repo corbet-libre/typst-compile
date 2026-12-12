@@ -4,7 +4,7 @@ project = "typst-compile"
 kind = "javascript"
 manager = "bun"
 scripts = ["check"]
-install = false
+install = true
 [checks.test]
 kind = "javascript"
 manager = "bun"
