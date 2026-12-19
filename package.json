@@ -9,6 +9,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@corbet-labs/ctyp": "^0.2.0"
+    "@corbet-labs/ctyp": "^0.3.0"
   }
 }

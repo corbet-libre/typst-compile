@@ -5,12 +5,20 @@
     "": {
       "name": "typst-compile-service",
       "dependencies": {
-        "@corbet-labs/ctyp": "^0.2.0",
+        "@corbet-labs/ctyp": "^0.3.0",
       },
     },
   },
   "packages": {
-    "@corbet-labs/ctyp": ["@corbet-labs/ctyp@0.2.0", "https://npm.cache.corbet.ch/@corbet-labs/ctyp/-/ctyp-0.2.0.tgz", { "peerDependencies": { "@myriaddreamin/typst.ts": "0.7.0" } }, "sha512-jOTqbR2XeP9uBEFQJIQ3X94RpJccygW3UlJ9K1bSsNRfnAWjgAJ2c3/3ck9ZMDMVi8JBQTFpxuwxHvGPb/hXcQ=="],
+    "@corbet-labs/cdate": ["@corbet-labs/cdate@0.3.2", "", {}, "sha512-Keh1/EAFOtkKbo7UN3yZPCRKFndlOJ3C95Tnm5fAM8YCcyIWKq9l3ocQ2WJHXJ2eXavgJ9bzcurhaZl8/+EinQ=="],
+
+    "@corbet-labs/cink": ["@corbet-labs/cink@0.2.1", "", {}, "sha512-HTM/jVGkgpcFsTw0Z2fRVECGHqy7XMeM35VQxwHH5h7/e7SwXqptAkMZpCQKrqF5xge+bVf63AYgrM9pagT01w=="],
+
+    "@corbet-labs/cletter": ["@corbet-labs/cletter@0.5.1", "", { "dependencies": { "@corbet-labs/cdate": "0.3.2", "@corbet-labs/cink": "0.2.1", "@corbet-labs/cnice": "0.1.2" } }, "sha512-04zmtTLA+ijdajH0+r4696rUdmQa1plRxj7Z6b6f7j9mhtDMR6N6PdUEj2DjVSMRV7iLsDsFuAsJg6fvJSRfow=="],
+
+    "@corbet-labs/cnice": ["@corbet-labs/cnice@0.1.2", "", {}, "sha512-bbP98AQ4ovalHX7VYdlrgVY/nsaVawQ0tMmzdyDkGdG0BV2uzH58wY6ODMi9Oo1dMAZuFTpDrzznDpkEY1lXbg=="],
+
+    "@corbet-labs/ctyp": ["@corbet-labs/ctyp@0.3.0", "", { "dependencies": { "@corbet-labs/cletter": "^0.5.1" }, "peerDependencies": { "@myriaddreamin/typst.ts": "0.7.0" } }, "sha512-aCl3vDWbbH0qgCQceRYb22Fl9P629eRxYmEG6E7fep8oJwxshPlFvSOCRqMVuyJ92dCaXnV1Iic557yQ4+0ABw=="],
 
     "@myriaddreamin/typst.ts": ["@myriaddreamin/typst.ts@0.7.0", "https://npm.cache.corbet.ch/@myriaddreamin/typst.ts/-/typst.ts-0.7.0.tgz", { "dependencies": { "idb": "^7.1.1" }, "peerDependencies": { "@myriaddreamin/typst-ts-renderer": "^0.7.0", "@myriaddreamin/typst-ts-web-compiler": "^0.7.0" }, "optionalPeers": ["@myriaddreamin/typst-ts-renderer", "@myriaddreamin/typst-ts-web-compiler"] }, "sha512-JtO5Td/1QesH1IBKAZtbayFNK8u2sl3iz18Y67uYqBEdcXiu3z+wpZcDDKlmVJvAcCgSjHTnuk6ZLfkYclrGGQ=="],
 
